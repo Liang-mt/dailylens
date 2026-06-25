@@ -1,0 +1,37 @@
+# DailyLens 配置文件
+
+# AI 报告生成设置
+ai:
+  # 支持 OpenAI 兼容接口 (MiMo / DeepSeek / OpenAI / Ollama 等)
+  provider: "openai"
+  base_url: "https://token-plan-cn.xiaomimimo.com/v1"  # MiMo API
+  api_key: "" # 留空则从环境变量 DAILYLENS_AI_API_KEY 读取
+  model: "mimo-v2.5-pro"      # 可选: mimo-v2.5-pro / mimo-v2.5 / deepseek-chat / gpt-4o 等
+  max_tokens: 2000            # 单次报告最大 token
+
+# 采集器开关
+collectors:
+  window:
+    enabled: true
+    poll_interval: 2          # 秒
+  input:
+    enabled: true
+    idle_threshold: 300       # 秒，超过此时间视为"空闲"
+  file:
+    enabled: true
+    poll_interval: 60         # 秒
+  browser:
+    enabled: true
+    port: 51827               # 本地 HTTP 端口
+
+# 定时报告
+schedule:
+  daily_cron: "30 23 * * *"       # 每日 23:30
+  weekly_cron: "45 23 * * 0"      # 每周日 23:45
+  monthly_cron: "50 23 28-31 * *"  # 每月28-31日 23:50（代码中判断月末）
+  yearly_cron: "55 23 31 12 *"    # 12月31日 23:55
+
+# 存储路径 (相对于项目根目录，或绝对路径)
+storage:
+  db_path: "data/dailylens.db"
+  memory_path: "memory"

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+*.db
+*.log
+data/
+memory/daily/
+memory/weekly/
+memory/monthly/
+memory/yearly/
+.env

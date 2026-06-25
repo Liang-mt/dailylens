@@ -1,0 +1,16 @@
+{
+    "manifest_version": 3,
+    "name": "DailyLens Browser Bridge",
+    "version": "1.1",
+    "description": "将浏览器访问记录和页面元数据发送到 DailyLens 本地服务",
+    "permissions": ["tabs", "scripting"],
+    "host_permissions": ["http://127.0.0.1:51827/*", "<all_urls>"],
+    "background": {
+        "service_worker": "background.js"
+    },
+    "icons": {
+        "16": "icons/icon16.png",
+        "48": "icons/icon48.png",
+        "128": "icons/icon128.png"
+    }
+}
