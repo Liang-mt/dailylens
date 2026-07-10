@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from datetime import date
 from pathlib import Path
 
@@ -16,11 +17,11 @@ class MemoryWriter:
         self.memory_path = memory_path
 
     def _atomic_write(self, file_path: Path, content: str) -> Path:
-        """原子写入：先写 .tmp 再 rename"""
+        """原子写入：先写 .tmp 再 replace（Windows 上 replace 能覆盖已存在的文件）"""
         file_path.parent.mkdir(parents=True, exist_ok=True)
         tmp_path = file_path.with_suffix(".tmp")
         tmp_path.write_text(content, encoding="utf-8")
-        tmp_path.rename(file_path)
+        os.replace(str(tmp_path), str(file_path))  # os.replace 在 Windows/Linux 都能覆盖
         return file_path
 
     def write_daily(self, target_date: date, content: str) -> Path:

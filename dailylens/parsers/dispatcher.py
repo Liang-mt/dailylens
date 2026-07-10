@@ -19,6 +19,25 @@ PARSERS = [
     BrowserParser,    # 通用浏览器（兜底）
 ]
 
+# 黑名单：这些应用的活动不记录（模糊匹配）
+IGNORED_APPS = {
+    "coodesker",        # 酷呆桌面整理
+    "searchhost",       # Windows 搜索
+    "startmenuexperiencehost",  # 开始菜单
+    "shellexperiencehost",      # Shell 体验
+    "lockapp",          # 锁屏
+    "textinputhost",    # 输入法
+    "ctfmon",           # 输入法
+    "runtimebroker",    # Windows 运行时
+    "applicationframehost",  # UWP 应用框架
+    "systemsettings",   # 系统设置
+    "windowsinternal",  # Windows 内部组件
+    "fontdrvhost",      # 字体驱动
+    "sihost",           # Shell 基础设施
+    "dwm",              # 桌面窗口管理器
+    "explorer",         # 文件资源管理器
+}
+
 
 def parse_activity(app: str, title: str, url: str = "") -> Optional[ParsedActivity]:
     """根据应用名和窗口标题，自动选择解析器提取结构化活动信息
@@ -33,6 +52,14 @@ def parse_activity(app: str, title: str, url: str = "") -> Optional[ParsedActivi
     """
     if not title:
         return None
+
+    # 黑名单检查：进程名包含关键词即忽略（模糊匹配）
+    if app:
+        app_lower = app.lower().replace(".exe", "")
+        for ignored in IGNORED_APPS:
+            ignored_clean = ignored.lower().replace(".exe", "")
+            if ignored_clean in app_lower:
+                return None
 
     for parser in PARSERS:
         if parser.match(app, title, url):

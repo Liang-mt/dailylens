@@ -11,3 +11,13 @@ memory/weekly/
 memory/monthly/
 memory/yearly/
 .env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 配置文件可能包含 API Key，不要提交
+config/default.yaml
+# 如果需要提交配置模板，用 config/default.yaml.example

@@ -5,6 +5,7 @@ from .window_collector import WindowCollector
 from .input_collector import InputCollector
 from .file_collector import FileCollector
 from .browser_server import BrowserServer
+from .browser_history import BrowserHistoryCollector
 
 __all__ = [
     "BaseCollector",
@@ -12,4 +13,5 @@ __all__ = [
     "InputCollector",
     "FileCollector",
     "BrowserServer",
+    "BrowserHistoryCollector",
 ]

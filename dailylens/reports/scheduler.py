@@ -21,6 +21,7 @@ class ReportScheduler:
         self.config = config
         self.generator = generator
         self.writer = writer
+        self._notify_callback = None  # 由 app.py 注入
         self._scheduler = BackgroundScheduler(
             misfire_grace_time=3600,
             coalesce=True,
@@ -64,6 +65,18 @@ class ReportScheduler:
         self._scheduler.start()
         logger.info("报告调度器已启动")
 
+    def set_notify_callback(self, callback) -> None:
+        """设置通知回调（由 app.py 注入托盘通知）"""
+        self._notify_callback = callback
+
+    def _notify(self, title: str, message: str) -> None:
+        """发送通知"""
+        if self._notify_callback:
+            try:
+                self._notify_callback(title, message)
+            except Exception:
+                pass
+
     def stop(self) -> None:
         """停止调度器"""
         self._scheduler.shutdown(wait=False)
@@ -81,9 +94,11 @@ class ReportScheduler:
                 d = target_date or date.today()
                 path = self.writer.write_daily(d, content)
                 logger.info(f"日报已保存: {path}")
+                self._notify("DailyLens", f"日报已生成: {d}")
                 return content
         except Exception as e:
             logger.error(f"日报生成失败: {e}")
+            self._notify("DailyLens", f"日报生成失败: {e}")
         return None
 
     def _run_weekly(self, target_date: date | None = None) -> str | None:
@@ -94,6 +109,7 @@ class ReportScheduler:
                 d = target_date or date.today()
                 path = self.writer.write_weekly(d, content)
                 logger.info(f"周报已保存: {path}")
+                self._notify("DailyLens", "周报已生成")
                 return content
         except Exception as e:
             logger.error(f"周报生成失败: {e}")

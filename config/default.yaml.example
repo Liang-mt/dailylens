@@ -1,0 +1,71 @@
+# DailyLens 配置文件
+
+# 报告格式：text（文本格式，输出稳定）或 json（JSON格式，灵活但可能不统一）
+report_format: text
+
+# Web 仪表盘
+web_dashboard: true       # 是否启用 Web 仪表盘
+web_port: 51828           # Web 仪表盘端口
+
+# AI 报告生成设置
+ai:
+  # 支持 OpenAI 兼容接口 (MiMo / DeepSeek / OpenAI / Ollama 等)
+  provider: "openai"
+  base_url: "https://token-plan-cn.xiaomimimo.com/v1"  # MiMo API
+  api_key: "tp-cqcmrfgcm43aozkv75eg7c3f6i12xx6plubmkyi6rwrn89eo"  # 从环境变量 DAILYLENS_AI_API_KEY 读取，不要写在这里！
+  model: "mimo-v2.5-pro"      # 可选: mimo-v2.5-pro / mimo-v2.5 / deepseek-chat / gpt-4o 等
+  max_tokens: 50000            # 单次报告最大 token
+
+# 采集器开关
+collectors:
+  window:
+    enabled: true
+    poll_interval: 2          # 秒
+  input:
+    enabled: true
+    idle_threshold: 300       # 秒，超过此时间视为"空闲"
+  file:
+    enabled: true
+    poll_interval: 60         # 秒
+  browser:
+    enabled: true
+    port: 51827               # 本地 HTTP 端口
+
+# 定时报告
+schedule:
+  daily_cron: "30 23 * * *"       # 每日 23:30
+  weekly_cron: "45 23 * * 0"      # 每周日 23:45
+  monthly_cron: "50 23 28-31 * *"  # 每月28-31日 23:50（代码中判断月末）
+  yearly_cron: "55 23 31 12 *"    # 12月31日 23:55
+
+# 存储路径 (相对于项目根目录，或绝对路径)
+storage:
+  db_path: "data/dailylens.db"
+  memory_path: "memory"
+
+# 黑名单：这些应用的活动不会被记录（模糊匹配，包含关键词即屏蔽）
+ignore_apps:
+  - coodesker           # 酷呆桌面整理
+  - searchhost          # Windows 搜索
+  - startmenuexperiencehost  # 开始菜单
+  - shellexperiencehost      # Shell 体验
+  - lockapp             # 锁屏
+  - textinputhost       # 输入法
+  - ctfmon              # 输入法
+  - runtimebroker       # Windows 运行时
+  - applicationframehost  # UWP 应用框架
+  - systemsettings      # 系统设置
+  - windowsinternal     # Windows 内部组件
+  - fontdrvhost         # 字体驱动
+  - sihost              # Shell 基础设施
+  - dwm                 # 桌面窗口管理器
+  - explorer            # 文件资源管理器（在报告中单独处理）
+
+# 自定义分类：覆盖默认的应用分类（平台名: 分类）
+# 可用分类：工作、娱乐、学习、社交、购物、浏览、其他
+custom_categories:
+  # 示例（取消注释即可生效）：
+  # zhihu: 学习        # 默认是"学习"，可以改成"娱乐"
+  # bilibili: 学习     # 把B站从"娱乐"改成"学习"（如果你主要看教程）
+  # github: 工作
+  # douyin: 娱乐

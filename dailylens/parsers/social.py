@@ -50,12 +50,16 @@ class SocialParser(BaseParser):
         action = "使用"
 
         if title and title != app_name and title != f"{app_name} ":
-            # 标题包含聊天对象信息
             clean = title
-            # 去掉常见后缀
+            # 去掉常见后缀（如 "xxx - 微信"）
             for suffix in [f" - {app_name}", f" | {app_name}", app_name]:
                 if clean.endswith(suffix):
                     clean = clean[:-len(suffix)].strip()
+
+            # 去掉常见前缀（如 "微信 - xxx"）
+            for prefix in [f"{app_name} - ", f"{app_name}-", f"{app_name} | "]:
+                if clean.startswith(prefix):
+                    clean = clean[len(prefix):].strip()
 
             if clean and clean != app_name:
                 chat_target = clean

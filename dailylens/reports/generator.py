@@ -19,6 +19,11 @@ class ReportGenerator:
 
     def __init__(self, config):
         self.config = config
+        if not config.ai.api_key:
+            raise RuntimeError(
+                "未配置 AI API Key！请在 config/default.yaml 中填写 api_key，\n"
+                "或设置环境变量: set DAILYLENS_AI_API_KEY=你的key"
+            )
         self._client = OpenAI(
             api_key=config.ai.api_key,
             base_url=config.ai.base_url,
@@ -57,7 +62,9 @@ class ReportGenerator:
             logger.info(f"{date_str} 无事件数据，跳过日报生成")
             return None
 
-        system_prompt, user_prompt = build_daily_prompt(events, date_str)
+        system_prompt, user_prompt = build_daily_prompt(
+            events, date_str, self.config.report_format, self.config.custom_categories
+        )
         content, tokens = self._call_ai(system_prompt, user_prompt)
 
         # 添加报告头
@@ -138,7 +145,7 @@ class ReportGenerator:
         return header + content
 
     def _read_period_reports(self, report_type: str, start: date, end: date) -> list[str]:
-        """读取指定时间范围内的已有报告内容"""
+        """读取指定时间范围内的已有报告内容（按文件名过滤日期）"""
         memory_path = self.config.memory_path
         reports = []
 
@@ -146,8 +153,14 @@ class ReportGenerator:
         if not type_dir.exists():
             return []
 
+        start_str = start.isoformat()
+        end_str = end.isoformat()
+
         for md_file in sorted(type_dir.rglob("*.md")):
             # 从文件名提取日期进行过滤
+            fname = md_file.stem  # 如 "2026-06-20" 或 "W25" 或 "06" 或 "2026"
+            if fname < start_str[:len(fname)] or fname > end_str[:len(fname)]:
+                continue
             try:
                 content = md_file.read_text(encoding="utf-8")
                 reports.append(content)

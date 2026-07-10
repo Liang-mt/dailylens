@@ -1,4 +1,6 @@
-"""采集器抽象基类"""
+"""采集器抽象基类（带容错保护）"""
+
+from __future__ import annotations
 
 import logging
 import threading
@@ -22,6 +24,15 @@ class BaseCollector(ABC):
         """主采集循环，必须定期检查 self._stop_event"""
         ...
 
+    def _safe_run(self) -> None:
+        """包装 _run()，捕获所有未处理的异常，防止线程静默死亡"""
+        try:
+            self._run()
+        except Exception as e:
+            logger.error(f"{self.__class__.__name__} 未捕获异常，线程退出: {e}", exc_info=True)
+        finally:
+            logger.warning(f"{self.__class__.__name__} 线程已退出")
+
     def start(self) -> None:
         """启动采集线程"""
         if self._thread and self._thread.is_alive():
@@ -29,7 +40,7 @@ class BaseCollector(ABC):
             return
         self._stop_event.clear()
         self._thread = threading.Thread(
-            target=self._run, daemon=True, name=self.__class__.__name__
+            target=self._safe_run, daemon=True, name=self.__class__.__name__
         )
         self._thread.start()
         logger.info(f"{self.__class__.__name__} 已启动")

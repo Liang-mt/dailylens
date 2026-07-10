@@ -46,6 +46,11 @@ class AppConfig:
     schedule: ScheduleConfig = field(default_factory=ScheduleConfig)
     db_path: Path = field(default_factory=lambda: DEFAULT_DB_PATH)
     memory_path: Path = field(default_factory=lambda: DEFAULT_MEMORY_PATH)
+    ignore_apps: frozenset = field(default_factory=frozenset)
+    report_format: str = "text"  # "text" 或 "json"
+    custom_categories: dict = field(default_factory=dict)
+    web_dashboard: bool = True  # 是否启用 Web 仪表盘
+    web_port: int = 51828       # Web 仪表盘端口
 
 
 def load_config(path: Path | None = None) -> AppConfig:
@@ -94,6 +99,20 @@ def load_config(path: Path | None = None) -> AppConfig:
     db_path = Path(stor_raw.get("db_path", DEFAULT_DB_PATH))
     memory_path = Path(stor_raw.get("memory_path", DEFAULT_MEMORY_PATH))
 
+    # 黑名单（保留原始值，窗口采集器做模糊匹配）
+    ignore_list = raw.get("ignore_apps", [])
+    ignore_apps = frozenset(app.lower().replace(".exe", "") for app in ignore_list)
+
+    # 报告格式
+    report_format = raw.get("report_format", "text")
+
+    # 自定义分类（空值时默认为空字典）
+    custom_categories = raw.get("custom_categories") or {}
+
+    # Web 仪表盘
+    web_dashboard = raw.get("web_dashboard", True)
+    web_port = raw.get("web_port", 51828)
+
     return AppConfig(
         ai=ai,
         window=window_cfg,
@@ -103,4 +122,9 @@ def load_config(path: Path | None = None) -> AppConfig:
         schedule=schedule,
         db_path=db_path,
         memory_path=memory_path,
+        ignore_apps=ignore_apps,
+        report_format=report_format,
+        custom_categories=custom_categories,
+        web_dashboard=web_dashboard,
+        web_port=web_port,
     )
